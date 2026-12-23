@@ -17,6 +17,8 @@ internal static class ZoomPatch
 
         var vanilla = profile.MaxZoomDistance;
         profile.MaxZoomDistance = vanilla * Plugin.MaxZoomMultiplier.Value;
+        // The game matches pan speed to camera distance, so both limits must grow together.
+        profile.PanningSpeedZoomedOut *= Plugin.MaxZoomMultiplier.Value;
         AppliedZoom[profile.Pointer] = profile.MaxZoomDistance;
         Plugin.Logger.LogInfo($"Profile '{profile.Name}': max zoom {vanilla:0.#} -> {profile.MaxZoomDistance:0.#}");
     }

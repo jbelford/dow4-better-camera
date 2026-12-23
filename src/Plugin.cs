@@ -21,7 +21,7 @@ public sealed class Plugin : BasePlugin
     internal static ConfigEntry<float> MaxTiltAngle;
     internal static ConfigEntry<float> RotationSensitivity;
     internal static ConfigEntry<bool> SmoothRotation;
-    internal static ConfigEntry<bool> KeepCursorAfterPan;
+    internal static ConfigEntry<bool> KeepCursorOnGround;
     internal static ConfigEntry<bool> LogTiltJumps;
 
     public override void Load()
@@ -47,15 +47,15 @@ public sealed class Plugin : BasePlugin
         SmoothRotation = Config.Bind("Rotation", "SmoothRotation", true,
             "Fixes jerky mouse rotation caused by uneven frame times, dropped mouse input and the jump when rotation starts.");
 
-        KeepCursorAfterPan = Config.Bind("Pan", "KeepCursorAfterPan", true,
-            "Puts the cursor back where it was when you finish panning with the middle mouse button. Restart the game to apply.");
+        KeepCursorOnGround = Config.Bind("Pan", "KeepCursorOnGround", true,
+            "After panning with the middle mouse button, puts the cursor back over the ground it started on. Restart the game to apply.");
 
         LogTiltJumps = Config.Bind("Debug", "LogTiltJumps", false,
             "Writes a log line whenever the camera angle changes suddenly. Useful for tracking down snapping.");
 
         var harmony = new Harmony(Id);
         harmony.PatchAll(typeof(RotationPatch));
-        if (KeepCursorAfterPan.Value)
+        if (KeepCursorOnGround.Value)
             harmony.PatchAll(typeof(PanPatch));
 
         if (IL2CPPChainloader.Instance.Plugins.ContainsKey(ZoomOutId))

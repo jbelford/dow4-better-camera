@@ -12,7 +12,7 @@ A BepInEx plugin that lets the camera zoom out further and rotate freely with th
 | Lowest mouse tilt | 15° | 3° |
 | Highest mouse tilt | 52° | 85° |
 | Rotation speed | Changes with frame rate | Same at any frame rate |
-| Cursor after a middle-mouse pan | Moves to stay over the same ground | Returns to where the pan began |
+| Cursor after a middle-mouse pan | Roughly corrected | Back over the ground it started on |
 
 The default view is unchanged. The wider tilt limits only apply while you rotate with the mouse.
 
@@ -33,7 +33,8 @@ Found by inspecting Patch 2 (Steam build 27447005). Everything is in `KingArt.Ca
 - **Tilt limits** come from `RTSCameraProfile`: 15° to 52° at every zoom level. The same limits, with `TiltCurve`, set the default view, so changing them permanently would also move the default angle.
 - **`Rotation()` multiplies mouse movement by `Time.unscaledDeltaTime`.** Mouse movement is already per frame, so turning speed depends on frame rate and a slow frame causes a jump.
 - **`CameraUpdate()` ignores mouse movement identical to the previous frame's.** This drops input during slow, steady turns.
-- **`Move()` moves the cursor when a pan ends**, based on the profile's `MousePositionResetMode`. The game uses `PanEnd` (stay over the same ground); `PanStart` returns it to where it was.
+- **Pan speed follows camera distance.** `PanningSpeedZoomedIn` and `PanningSpeedZoomedOut` are blended with the same curve as distance, so raising `MaxZoomDistance` alone makes panning too slow.
+- **`Move()` corrects the cursor when a pan ends** if `MousePositionResetMode` is `PanEnd`, but it re-records its starting point every frame, so it only accounts for the last frame of movement.
 - **`ResetTriggered` resets tilt, rotation, zoom and height at once.** Which key sets it is not confirmed.
 
 ## Tracking down snapping
