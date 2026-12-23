@@ -23,7 +23,7 @@ Up to the normal zoom limit, scroll steps, pan speed, keyboard scrolling and cam
 2. Remove the Zoom Out mod if you have it. While it is installed, Better Camera leaves zoom alone.
 3. Build and copy the plugin into the game with `dotnet build -c Release -t:Deploy`.
 
-Settings are in `BepInEx\config\jbelford.dow4.bettercamera.cfg` after the first launch.
+Settings are in `BepInEx\config\jbelford.dow4.bettercamera.cfg` after the first launch. To change them in game, install [BepInEx.ConfigurationManager](https://github.com/BepInEx/BepInEx.ConfigurationManager) (the IL2CPP version). Changes apply immediately. Its default key, F1, is also the first Stratagem, so set `Show config manager` to another key such as F10.
 
 If the game is not in the default Steam folder, add `-p:GameDir="D:\...\DawnOfWar4\DawnOfWar4"`.
 

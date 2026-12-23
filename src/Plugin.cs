@@ -34,10 +34,10 @@ public sealed class Plugin : BasePlugin
         Logger = Log;
 
         MaxZoomMultiplier = Config.Bind("Zoom", "MaxZoomMultiplier", 1.75f, new ConfigDescription(
-            "How far the camera can zoom out compared to the normal limit. 1 = normal. Applies when the mod is loaded.",
+            "How far the camera can zoom out compared to the normal limit. 1 = normal.",
             new AcceptableValueRange<float>(1f, 3f)));
         FarClipMultiplier = Config.Bind("Zoom", "FarClipMultiplier", 1.75f, new ConfigDescription(
-            "How far terrain is drawn compared to normal. Raise it if distant ground disappears. Applies when the mod is loaded.",
+            "How far terrain is drawn compared to normal. Raise it if distant ground disappears.",
             new AcceptableValueRange<float>(1f, 5f)));
 
         MinTiltAngle = Config.Bind("Rotation", "MinTiltAngle", 3f, new ConfigDescription(
@@ -58,7 +58,7 @@ public sealed class Plugin : BasePlugin
         SmoothPanning = Config.Bind("Panning", "SmoothPanning", true,
             "Fixes uneven middle-mouse panning caused by uneven frame times and dropped mouse input, and stops the cursor flickering.");
         KeepCursorOnGround = Config.Bind("Panning", "KeepCursorOnGround", true,
-            "After a middle-mouse pan, puts the cursor back over the ground it started on. Turn off for the game's own behaviour. Applies when the mod is loaded.");
+            "After a middle-mouse pan, puts the cursor back over the ground it started on. Turn off for the game's own behaviour.");
 
         LogTiltJumps = Config.Bind("Debug", "LogTiltJumps", false,
             "Writes a log line whenever the camera angle changes suddenly. Useful for tracking down snapping.");
@@ -75,8 +75,13 @@ public sealed class Plugin : BasePlugin
         else
             _harmony.PatchAll(typeof(ZoomPatch));
 
+        MaxZoomMultiplier.SettingChanged += OnZoomSettingChanged;
+        FarClipMultiplier.SettingChanged += OnZoomSettingChanged;
+
         Log.LogInfo("Better Camera loaded.");
     }
+
+    private static void OnZoomSettingChanged(object sender, EventArgs e) => ZoomPatch.ApplySettings();
 
     /// <summary>Undoes everything, so the mod can be reloaded while the game runs.</summary>
     public override bool Unload()

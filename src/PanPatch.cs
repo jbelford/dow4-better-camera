@@ -39,7 +39,11 @@ internal static class PanPatch
             __instance._mouseAxis = MouseMovement.GetSmoothed(__instance, controller);
 
         if (!Plugin.KeepCursorOnGround.Value)
+        {
+            Restore();
+            _panning = false;
             return;
+        }
 
         // In this mode the game leaves the cursor alone when a pan ends.
         if (profile.MousePositionResetMode != RTSCamera.MousePositionResetModeType.Center)

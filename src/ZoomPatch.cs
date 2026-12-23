@@ -44,14 +44,14 @@ internal static class ZoomPatch
 
         if (!ZoomLimits.TryGetValue(profile.Pointer, out var limit))
             ZoomLimits[profile.Pointer] = limit = ExtendZoom(profile);
-        if (limit <= NormalLimit)
-            return;
 
         var zoom = __instance._zoom;
         zoom._maxZoom = limit + profile.ZoomBounceOffset;
+        if (zoom._target > zoom._maxZoom)
+            zoom._target = limit;
 
         // Without recent input the game pulls anything above 1 back to 1.
-        if (zoom._current > NormalLimit)
+        if (limit > NormalLimit && zoom._current > NormalLimit)
             zoom._inputActive = true;
     }
 
@@ -78,6 +78,13 @@ internal static class ZoomPatch
         }
 
         return changed;
+    }
+
+    /// <summary>Makes the next frame pick up changed settings.</summary>
+    internal static void ApplySettings()
+    {
+        Restore();
+        ZoomLimits.Clear();
     }
 
     /// <summary>Puts the camera back as the game had it.</summary>
