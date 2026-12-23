@@ -25,6 +25,7 @@ public sealed class Plugin : BasePlugin
     internal static ConfigEntry<bool> SmoothPanning;
     internal static ConfigEntry<bool> KeepCursorOnGround;
     internal static ConfigEntry<bool> LogTiltJumps;
+    internal static ConfigEntry<bool> LogPanning;
 
     public override void Load()
     {
@@ -59,6 +60,9 @@ public sealed class Plugin : BasePlugin
 
         LogTiltJumps = Config.Bind("Debug", "LogTiltJumps", false,
             "Writes a log line whenever the camera angle changes suddenly. Useful for tracking down snapping.");
+
+        LogPanning = Config.Bind("Debug", "LogPanning", false,
+            "Writes a log line with the cursor's start and end position after each middle-mouse pan.");
 
         var harmony = new Harmony(Id);
         harmony.PatchAll(typeof(RotationPatch));
