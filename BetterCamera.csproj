@@ -24,6 +24,7 @@
     <Reference Include="$(BepInExDir)\core\Il2CppInterop.Runtime.dll" Private="false" />
     <Reference Include="$(InteropDir)\Il2Cppmscorlib.dll" Private="false" />
     <Reference Include="$(InteropDir)\UnityEngine.CoreModule.dll" Private="false" />
+    <Reference Include="$(InteropDir)\UnityEngine.DirectorModule.dll" Private="false" />
     <Reference Include="$(InteropDir)\Unity.InputSystem.dll" Private="false" />
     <Reference Include="$(InteropDir)\KingArt.RTSCamera.Public.dll" Private="false" />
   </ItemGroup>

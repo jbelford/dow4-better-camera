@@ -8,30 +8,44 @@ namespace BetterCamera;
 [HarmonyPatch(typeof(RTSCamera), nameof(RTSCamera.Rotation))]
 internal static class RotationPatch
 {
-    private const float ReferenceFrameTime = 1f / 60f;
+    private const float FrameTimeSmoothing = 0.05f;
     private const int FramesToIgnoreAfterCapture = 2;
     private const float TiltJumpDegrees = 4f;
 
     private static int _framesToIgnore;
+    private static float _typicalFrameTime;
+    private static Vector2 _cursorAtStart;
 
     internal struct State
     {
         public RTSCameraProfile Profile;
         public float InMin, InMax, OutMin, OutMax;
         public float Tilt;
+        public bool WasRotating;
+        public RTSCameraController PressedMouseFor;
     }
 
     private static void Prefix(RTSCamera __instance, out State __state)
     {
-        __state = new State { Tilt = __instance.RotX };
+        __state = new State { Tilt = __instance.RotX, WasRotating = __instance._isFreeLooking };
+        UpdateTypicalFrameTime();
 
         var profile = __instance.CurrentProfile;
         var controller = __instance._rtsCameraController;
         if (profile == null || controller == null)
             return;
 
-        var wasRotating = __instance._isFreeLooking;
+        // The game wants ALT and the mouse button together, so stand in for the button during this call.
+        if (Plugin.RotateWithAltOnly.Value && controller.FreeLook && !controller.MouseRotate)
+        {
+            controller.MouseRotate = true;
+            __state.PressedMouseFor = controller;
+        }
+
+        var wasRotating = __state.WasRotating;
         var isRotating = __instance._inputEnabled && controller.FreeLook && controller.MouseRotate;
+        if (isRotating && !wasRotating && Mouse.current != null)
+            _cursorAtStart = Mouse.current.position.ReadValue();
         if (!wasRotating && !isRotating)
             return;
 
@@ -58,6 +72,14 @@ internal static class RotationPatch
             __state.Profile.ZoomedOutMaxTiltAngle = __state.OutMax;
         }
 
+        if (__state.PressedMouseFor != null)
+            __state.PressedMouseFor.MouseRotate = false;
+
+        // Rotating locks the cursor. Put it back afterwards, unless the player went straight into a pan.
+        if (Plugin.RotateWithAltOnly.Value && __state.WasRotating && !__instance._isFreeLooking
+            && !__instance._rtsCameraController.Pan && Mouse.current != null)
+            Mouse.current.WarpCursorPosition(_cursorAtStart);
+
         if (Plugin.LogTiltJumps.Value && Mathf.Abs(__instance.RotX - __state.Tilt) > TiltJumpDegrees)
             LogJump(__instance, __state.Tilt);
     }
@@ -81,13 +103,23 @@ internal static class RotationPatch
             if (movement == Vector2.zero && MouseMovedThisFrame())
                 movement = controller.MouseAxis;
 
-            // The game multiplies movement by frame time. Mouse movement is already per frame, so cancel that out.
+            // The game multiplies movement by frame time, so a slow frame turns the camera too far.
+            // Using the typical frame time instead keeps the normal speed without the jumps.
             var frameTime = Time.unscaledDeltaTime;
             if (frameTime > 0f)
-                movement *= ReferenceFrameTime / frameTime;
+                movement *= _typicalFrameTime / frameTime;
         }
 
         return movement * Plugin.RotationSensitivity.Value;
+    }
+
+    private static void UpdateTypicalFrameTime()
+    {
+        var frameTime = Time.unscaledDeltaTime;
+        if (_typicalFrameTime <= 0f)
+            _typicalFrameTime = frameTime;
+        // Cap each sample so one long freeze barely moves the average.
+        _typicalFrameTime = Mathf.Lerp(_typicalFrameTime, Mathf.Min(frameTime, _typicalFrameTime * 2f), FrameTimeSmoothing);
     }
 
     private static bool MouseMovedThisFrame()

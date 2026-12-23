@@ -21,7 +21,7 @@ public sealed class Plugin : BasePlugin
     internal static ConfigEntry<float> MaxTiltAngle;
     internal static ConfigEntry<float> RotationSensitivity;
     internal static ConfigEntry<bool> SmoothRotation;
-    internal static ConfigEntry<bool> KeepCursorOnGround;
+    internal static ConfigEntry<bool> RotateWithAltOnly;
     internal static ConfigEntry<bool> LogTiltJumps;
 
     public override void Load()
@@ -42,21 +42,19 @@ public sealed class Plugin : BasePlugin
             "Highest angle while rotating with the mouse, in degrees. 90 would be straight down. The game's limit is 52.",
             new AcceptableValueRange<float>(52f, 89f)));
         RotationSensitivity = Config.Bind("Rotation", "Sensitivity", 1f, new ConfigDescription(
-            "Extra multiplier for mouse rotation speed. 1 feels like the unmodded game at 60 FPS.",
+            "Extra multiplier for mouse rotation speed. 1 = normal.",
             new AcceptableValueRange<float>(0.1f, 5f)));
         SmoothRotation = Config.Bind("Rotation", "SmoothRotation", true,
             "Fixes jerky mouse rotation caused by uneven frame times, dropped mouse input and the jump when rotation starts.");
 
-        KeepCursorOnGround = Config.Bind("Pan", "KeepCursorOnGround", true,
-            "After panning with the middle mouse button, puts the cursor back over the ground it started on. Restart the game to apply.");
+        RotateWithAltOnly = Config.Bind("Rotation", "RotateWithAltOnly", true,
+            "Hold ALT and move the mouse to rotate, like Dawn of War 1. When off, you also need the middle mouse button.");
 
         LogTiltJumps = Config.Bind("Debug", "LogTiltJumps", false,
             "Writes a log line whenever the camera angle changes suddenly. Useful for tracking down snapping.");
 
         var harmony = new Harmony(Id);
         harmony.PatchAll(typeof(RotationPatch));
-        if (KeepCursorOnGround.Value)
-            harmony.PatchAll(typeof(PanPatch));
 
         if (IL2CPPChainloader.Instance.Plugins.ContainsKey(ZoomOutId))
             Log.LogWarning("The Zoom Out mod is also installed, so Better Camera is leaving zoom alone. Remove Zoom Out to use Better Camera's zoom.");
