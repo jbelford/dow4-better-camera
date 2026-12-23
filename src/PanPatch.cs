@@ -15,13 +15,16 @@ internal static class PanPatch
     // Stay clear of the screen edge, where the game would start edge scrolling.
     private const float EdgeMargin = 12f;
 
+    // Once a pan ends, the game slows the map by this fraction of its speed per second.
+    private const float GlideDecayPerSecond = 5f;
+
     private static bool _panning;
     private static Vector2 _cursorAtStart;
     private static Vector3? _groundAtStart;
 
-    private static void Prefix(RTSCamera __instance, out bool __state)
+    private static void Prefix(RTSCamera __instance, out Vector3? __state)
     {
-        __state = false;
+        __state = null;
 
         var profile = __instance.CurrentProfile;
         var controller = __instance._rtsCameraController;
@@ -41,17 +44,27 @@ internal static class PanPatch
         }
         else if (_panning && !controller.Pan)
         {
-            // Stop the leftover glide, which would carry the ground out from under the cursor.
-            __instance._lastPanDir = Vector2.zero;
-            __state = true;
+            __state = __instance.ParentTransform.position;
         }
         _panning = panning;
     }
 
-    private static void Postfix(RTSCamera __instance, bool __state)
+    private static void Postfix(RTSCamera __instance, Vector3? __state)
     {
-        if (__state)
-            Mouse.current.WarpCursorPosition(GetCursorPosition(__instance.MainCamera));
+        if (__state is not { } positionBefore)
+            return;
+
+        // The first frame of the glide has just happened. Aim for where the ground will be once the glide stops.
+        var firstStep = __instance.ParentTransform.position - positionBefore;
+        var remainingGlide = firstStep * GetRemainingGlideSteps(Time.unscaledDeltaTime);
+        Mouse.current.WarpCursorPosition(GetCursorPosition(__instance.MainCamera, remainingGlide));
+    }
+
+    /// <summary>Total distance left to glide, as a multiple of the first step.</summary>
+    private static float GetRemainingGlideSteps(float frameTime)
+    {
+        var decayPerFrame = Mathf.Clamp01(GlideDecayPerSecond * frameTime);
+        return decayPerFrame > 0f ? 1f / decayPerFrame - 1f : 0f;
     }
 
     private static Vector3? GetGround(Camera camera, Vector2 cursor, float groundHeight)
@@ -64,12 +77,12 @@ internal static class PanPatch
         return distance > 0f ? ray.origin + ray.direction * distance : null;
     }
 
-    private static Vector2 GetCursorPosition(Camera camera)
+    private static Vector2 GetCursorPosition(Camera camera, Vector3 remainingGlide)
     {
         if (_groundAtStart is not { } ground)
             return _cursorAtStart;
 
-        var screen = camera.WorldToScreenPoint(ground);
+        var screen = camera.WorldToScreenPoint(ground - remainingGlide);
         if (screen.z <= 0f)
             return _cursorAtStart;
 
