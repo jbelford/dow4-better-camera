@@ -21,6 +21,7 @@ public sealed class Plugin : BasePlugin
     internal static ConfigEntry<float> MaxTiltAngle;
     internal static ConfigEntry<float> RotationSensitivity;
     internal static ConfigEntry<bool> SmoothRotation;
+    internal static ConfigEntry<bool> KeepCursorAfterPan;
     internal static ConfigEntry<bool> LogTiltJumps;
 
     public override void Load()
@@ -46,11 +47,16 @@ public sealed class Plugin : BasePlugin
         SmoothRotation = Config.Bind("Rotation", "SmoothRotation", true,
             "Fixes jerky mouse rotation caused by uneven frame times, dropped mouse input and the jump when rotation starts.");
 
+        KeepCursorAfterPan = Config.Bind("Pan", "KeepCursorAfterPan", true,
+            "Puts the cursor back where it was when you finish panning with the middle mouse button. Restart the game to apply.");
+
         LogTiltJumps = Config.Bind("Debug", "LogTiltJumps", false,
             "Writes a log line whenever the camera angle changes suddenly. Useful for tracking down snapping.");
 
         var harmony = new Harmony(Id);
         harmony.PatchAll(typeof(RotationPatch));
+        if (KeepCursorAfterPan.Value)
+            harmony.PatchAll(typeof(PanPatch));
 
         if (IL2CPPChainloader.Instance.Plugins.ContainsKey(ZoomOutId))
             Log.LogWarning("The Zoom Out mod is also installed, so Better Camera is leaving zoom alone. Remove Zoom Out to use Better Camera's zoom.");
