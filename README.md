@@ -36,7 +36,8 @@ Found by inspecting Patch 2 (Steam build 27447005). Everything is in `KingArt.Ca
 - **`CameraUpdate()` ignores mouse movement identical to the previous frame's.** This drops input during slow, steady turns.
 - **Zoom is a value from 0 to 1** that drives distance, pan speed, scroll speed and angle through curves. Raising `MaxZoomDistance` stretches that whole range and changes how everything feels, so this mod lets the value go above 1 instead.
 - **Rotation needs two inputs**, `FreeLook` (ALT) and `MouseRotate` (middle mouse). `RotateWithAltOnly` supplies the second one.
-- **`ResetTriggered` resets tilt, rotation, zoom and height at once.** Which key sets it is not confirmed.
+- **`Move()` and `Rotation()` fight over the cursor.** During a pan, `Move()` hides and locks it, then `Rotation()` shows and unlocks it in the same frame because ALT is not held. This can make it flicker.
+- **`ResetTriggered` resets tilt, rotation, zoom and height at once.** It is bound to Backspace by default.
 
 ## Tracking down snapping
 

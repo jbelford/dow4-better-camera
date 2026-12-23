@@ -54,7 +54,7 @@ public sealed class Plugin : BasePlugin
             "Hold ALT and move the mouse to rotate, like Dawn of War 1. When off, you also need the middle mouse button.");
 
         SmoothPanning = Config.Bind("Panning", "SmoothPanning", true,
-            "Fixes uneven middle-mouse panning caused by uneven frame times and dropped mouse input.");
+            "Fixes uneven middle-mouse panning caused by uneven frame times and dropped mouse input, and stops the cursor flickering.");
         KeepCursorOnGround = Config.Bind("Panning", "KeepCursorOnGround", true,
             "After a middle-mouse pan, puts the cursor back over the ground it started on. Turn off for the game's own behaviour. Restart the game to apply.");
 

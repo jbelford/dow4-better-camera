@@ -16,6 +16,8 @@ internal static class PanPatch
 
     private static bool _panning;
     private static Vector2 _cursorAtStart;
+    private static float _startTime;
+    private static float _endTime;
     private static Vector3? _groundAtStart;
 
     private static void Prefix(RTSCamera __instance, out bool __state)
@@ -41,6 +43,7 @@ internal static class PanPatch
 
         if (panning && !_panning)
         {
+            _startTime = Time.realtimeSinceStartup;
             _cursorAtStart = mouse.position.ReadValue();
             _groundAtStart = GetGround(camera, _cursorAtStart, __instance.ParentTransform.position.y - profile.HeightOffset);
         }
@@ -60,9 +63,11 @@ internal static class PanPatch
         var cursor = GetCursorPosition(__instance.MainCamera);
         Mouse.current.WarpCursorPosition(cursor);
 
+        var sincePreviousPan = _startTime - _endTime;
+        _endTime = Time.realtimeSinceStartup;
         if (Plugin.LogPanning.Value)
             Plugin.Logger.LogInfo(
-                $"Pan ended: cursor {_cursorAtStart.x:0},{_cursorAtStart.y:0} -> {cursor.x:0},{cursor.y:0} | " +
+                $"Pan ended: held={_endTime - _startTime:0.00}s sincePrevious={sincePreviousPan:0.00}s cursor {_cursorAtStart.x:0},{_cursorAtStart.y:0} -> {cursor.x:0},{cursor.y:0} | " +
                 $"glide={__instance._lastPanDir.x:0.0},{__instance._lastPanDir.y:0.0} tilt={__instance.RotX:0.0} " +
                 $"zoom={__instance.ZoomValueRaw:0.00} frame={Time.unscaledDeltaTime * 1000f:0.0}ms");
     }

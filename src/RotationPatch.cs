@@ -21,6 +21,7 @@ internal static class RotationPatch
         public float Tilt;
         public bool WasRotating;
         public RTSCameraController PressedMouseFor;
+        public RTSCameraProfile SkippedMouseRotationFor;
     }
 
     private static void Prefix(RTSCamera __instance, out State __state)
@@ -45,7 +46,16 @@ internal static class RotationPatch
         if (isRotating && !wasRotating && Mouse.current != null)
             _cursorAtStart = Mouse.current.position.ReadValue();
         if (!wasRotating && !isRotating)
+        {
+            // While ALT is up, the game's mouse rotation code shows and unlocks the cursor every frame, even during a pan
+            // that has just hidden and locked it. Skipping that code stops the cursor flickering.
+            if (Plugin.SmoothPanning.Value && profile.UseMouseRotation && __instance._inputEnabled && controller.Pan && !controller.FreeLook)
+            {
+                profile.UseMouseRotation = false;
+                __state.SkippedMouseRotationFor = profile;
+            }
             return;
+        }
 
         // The profile limits also shape the default view, so only widen them for this one call.
         __state.Profile = profile;
@@ -72,6 +82,8 @@ internal static class RotationPatch
 
         if (__state.PressedMouseFor != null)
             __state.PressedMouseFor.MouseRotate = false;
+        if (__state.SkippedMouseRotationFor != null)
+            __state.SkippedMouseRotationFor.UseMouseRotation = true;
 
         // Rotating locks the cursor. Put it back afterwards, unless the player went straight into a pan.
         if (Plugin.RotateWithAltOnly.Value && __state.WasRotating && !__instance._isFreeLooking
