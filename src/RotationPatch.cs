@@ -8,12 +8,10 @@ namespace BetterCamera;
 [HarmonyPatch(typeof(RTSCamera), nameof(RTSCamera.Rotation))]
 internal static class RotationPatch
 {
-    private const float FrameTimeSmoothing = 0.05f;
     private const int FramesToIgnoreAfterCapture = 2;
     private const float TiltJumpDegrees = 4f;
 
     private static int _framesToIgnore;
-    private static float _typicalFrameTime;
     private static Vector2 _cursorAtStart;
 
     internal struct State
@@ -28,7 +26,7 @@ internal static class RotationPatch
     private static void Prefix(RTSCamera __instance, out State __state)
     {
         __state = new State { Tilt = __instance.RotX, WasRotating = __instance._isFreeLooking };
-        UpdateTypicalFrameTime();
+        MouseMovement.UpdateTypicalFrameTime();
 
         var profile = __instance.CurrentProfile;
         var controller = __instance._rtsCameraController;
@@ -99,33 +97,10 @@ internal static class RotationPatch
                 return Vector2.zero;
             }
 
-            // The game discards movement identical to the previous frame's, even if the mouse really did move again.
-            if (movement == Vector2.zero && MouseMovedThisFrame())
-                movement = controller.MouseAxis;
-
-            // The game multiplies movement by frame time, so a slow frame turns the camera too far.
-            // Using the typical frame time instead keeps the normal speed without the jumps.
-            var frameTime = Time.unscaledDeltaTime;
-            if (frameTime > 0f)
-                movement *= _typicalFrameTime / frameTime;
+            movement = MouseMovement.GetSmoothed(camera, controller);
         }
 
         return movement * Plugin.RotationSensitivity.Value;
-    }
-
-    private static void UpdateTypicalFrameTime()
-    {
-        var frameTime = Time.unscaledDeltaTime;
-        if (_typicalFrameTime <= 0f)
-            _typicalFrameTime = frameTime;
-        // Cap each sample so one long freeze barely moves the average.
-        _typicalFrameTime = Mathf.Lerp(_typicalFrameTime, Mathf.Min(frameTime, _typicalFrameTime * 2f), FrameTimeSmoothing);
-    }
-
-    private static bool MouseMovedThisFrame()
-    {
-        var mouse = Mouse.current;
-        return mouse != null && mouse.delta.ReadValue() != Vector2.zero;
     }
 
     private static void LogJump(RTSCamera camera, float before)

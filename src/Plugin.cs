@@ -22,6 +22,8 @@ public sealed class Plugin : BasePlugin
     internal static ConfigEntry<float> RotationSensitivity;
     internal static ConfigEntry<bool> SmoothRotation;
     internal static ConfigEntry<bool> RotateWithAltOnly;
+    internal static ConfigEntry<bool> SmoothPanning;
+    internal static ConfigEntry<bool> KeepCursorOnGround;
     internal static ConfigEntry<bool> LogTiltJumps;
 
     public override void Load()
@@ -50,11 +52,17 @@ public sealed class Plugin : BasePlugin
         RotateWithAltOnly = Config.Bind("Rotation", "RotateWithAltOnly", true,
             "Hold ALT and move the mouse to rotate, like Dawn of War 1. When off, you also need the middle mouse button.");
 
+        SmoothPanning = Config.Bind("Panning", "SmoothPanning", true,
+            "Fixes uneven middle-mouse panning caused by uneven frame times and dropped mouse input.");
+        KeepCursorOnGround = Config.Bind("Panning", "KeepCursorOnGround", true,
+            "After a middle-mouse pan, puts the cursor back over the ground it started on. Turn off for the game's own behaviour. Restart the game to apply.");
+
         LogTiltJumps = Config.Bind("Debug", "LogTiltJumps", false,
             "Writes a log line whenever the camera angle changes suddenly. Useful for tracking down snapping.");
 
         var harmony = new Harmony(Id);
         harmony.PatchAll(typeof(RotationPatch));
+        harmony.PatchAll(typeof(PanPatch));
 
         if (IL2CPPChainloader.Instance.Plugins.ContainsKey(ZoomOutId))
             Log.LogWarning("The Zoom Out mod is also installed, so Better Camera is leaving zoom alone. Remove Zoom Out to use Better Camera's zoom.");
