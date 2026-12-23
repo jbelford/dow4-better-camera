@@ -15,6 +15,8 @@ public sealed class Plugin : BasePlugin
 
     internal static ManualLogSource Logger;
 
+    private Harmony _harmony;
+
     internal static ConfigEntry<float> MaxZoomMultiplier;
     internal static ConfigEntry<float> FarClipMultiplier;
     internal static ConfigEntry<float> MinTiltAngle;
@@ -32,10 +34,10 @@ public sealed class Plugin : BasePlugin
         Logger = Log;
 
         MaxZoomMultiplier = Config.Bind("Zoom", "MaxZoomMultiplier", 1.75f, new ConfigDescription(
-            "How far the camera can zoom out compared to the normal limit. 1 = normal. Restart the game to apply.",
+            "How far the camera can zoom out compared to the normal limit. 1 = normal. Applies when the mod is loaded.",
             new AcceptableValueRange<float>(1f, 3f)));
         FarClipMultiplier = Config.Bind("Zoom", "FarClipMultiplier", 1.75f, new ConfigDescription(
-            "How far terrain is drawn compared to normal. Raise it if distant ground disappears. Restart the game to apply.",
+            "How far terrain is drawn compared to normal. Raise it if distant ground disappears. Applies when the mod is loaded.",
             new AcceptableValueRange<float>(1f, 5f)));
 
         MinTiltAngle = Config.Bind("Rotation", "MinTiltAngle", 3f, new ConfigDescription(
@@ -56,7 +58,7 @@ public sealed class Plugin : BasePlugin
         SmoothPanning = Config.Bind("Panning", "SmoothPanning", true,
             "Fixes uneven middle-mouse panning caused by uneven frame times and dropped mouse input, and stops the cursor flickering.");
         KeepCursorOnGround = Config.Bind("Panning", "KeepCursorOnGround", true,
-            "After a middle-mouse pan, puts the cursor back over the ground it started on. Turn off for the game's own behaviour. Restart the game to apply.");
+            "After a middle-mouse pan, puts the cursor back over the ground it started on. Turn off for the game's own behaviour. Applies when the mod is loaded.");
 
         LogTiltJumps = Config.Bind("Debug", "LogTiltJumps", false,
             "Writes a log line whenever the camera angle changes suddenly. Useful for tracking down snapping.");
@@ -64,15 +66,24 @@ public sealed class Plugin : BasePlugin
         LogPanning = Config.Bind("Debug", "LogPanning", false,
             "Writes a log line with the cursor's start and end position after each middle-mouse pan.");
 
-        var harmony = new Harmony(Id);
-        harmony.PatchAll(typeof(RotationPatch));
-        harmony.PatchAll(typeof(PanPatch));
+        _harmony = new Harmony(Id);
+        _harmony.PatchAll(typeof(RotationPatch));
+        _harmony.PatchAll(typeof(PanPatch));
 
         if (IL2CPPChainloader.Instance.Plugins.ContainsKey(ZoomOutId))
             Log.LogWarning("The Zoom Out mod is also installed, so Better Camera is leaving zoom alone. Remove Zoom Out to use Better Camera's zoom.");
         else
-            harmony.PatchAll(typeof(ZoomPatch));
+            _harmony.PatchAll(typeof(ZoomPatch));
 
         Log.LogInfo("Better Camera loaded.");
+    }
+
+    /// <summary>Undoes everything, so the mod can be reloaded while the game runs.</summary>
+    public override bool Unload()
+    {
+        _harmony.UnpatchSelf();
+        ZoomPatch.Restore();
+        PanPatch.Restore();
+        return true;
     }
 }

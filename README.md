@@ -2,7 +2,7 @@
 
 A BepInEx plugin that lets the camera zoom out further and rotate freely with the mouse.
 
-> **Status: not yet tested in game.** Use it in single-player and AI skirmish only. Extra zoom is an advantage over other players.
+> **Status: in development.** Use it in single-player and AI skirmish only. Extra zoom is an advantage over other players.
 
 ## What it changes
 
@@ -27,6 +27,23 @@ Settings are in `BepInEx\config\jbelford.dow4.bettercamera.cfg` after the first 
 
 If the game is not in the default Steam folder, add `-p:GameDir="D:\...\DawnOfWar4\DawnOfWar4"`.
 
+## Development
+
+[ScriptEngine.IL2CPP](https://github.com/jbelford/ScriptEngine.IL2CPP/tree/net6-support) reloads the mod while the game is running. Install it once with the game closed, from a clone of that branch:
+
+```powershell
+dotnet build src\ScriptEngine.IL2CPP\ScriptEngine.IL2CPP.csproj -c Release "-p:GameDir=<folder with DawnOfWar4.exe>"
+```
+
+Then use this instead of `Deploy`:
+
+```powershell
+dotnet build -c Release -t:DeployDev
+```
+
+This puts the mod in `BepInEx\scripts`, and the running game picks it up about a second later. Settings are re-read on each reload. `Deploy` switches back to a normal install.
+
+Anything the mod changes in the game must be undone in `Plugin.Unload()`, or it will still be there after a reload.
 ## How the game's camera works
 
 Found by inspecting Patch 2 (Steam build 27447005). Everything is in `KingArt.Cameras.RTS.RTSCamera`.

@@ -34,8 +34,16 @@
            Text="No interop assemblies in '$(InteropDir)'. Launch the game once with BepInEx installed, or pass -p:InteropDir=..." />
   </Target>
 
+  <!-- Normal install. -->
   <Target Name="Deploy" DependsOnTargets="Build">
     <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(BepInExDir)\plugins\BetterCamera" />
+    <RemoveDir Directories="$(BepInExDir)\scripts\BetterCamera" />
+  </Target>
+
+  <!-- Development install: ScriptEngine.IL2CPP reloads it while the game runs. It must not be in both folders. -->
+  <Target Name="DeployDev" DependsOnTargets="Build">
+    <RemoveDir Directories="$(BepInExDir)\plugins\BetterCamera" />
+    <Copy SourceFiles="$(TargetPath);$(TargetDir)$(TargetName).pdb" DestinationFolder="$(BepInExDir)\scripts\BetterCamera" />
   </Target>
 
 </Project>

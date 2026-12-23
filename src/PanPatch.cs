@@ -14,6 +14,9 @@ internal static class PanPatch
     // Stay clear of the screen edge, where the game would start edge scrolling.
     private const float EdgeMargin = 12f;
 
+    private static RTSCameraProfile _changedProfile;
+    private static RTSCamera.MousePositionResetModeType _resetMode;
+
     private static bool _panning;
     private static Vector2 _cursorAtStart;
     private static float _startTime;
@@ -39,7 +42,13 @@ internal static class PanPatch
             return;
 
         // In this mode the game leaves the cursor alone when a pan ends.
-        profile.MousePositionResetMode = RTSCamera.MousePositionResetModeType.Center;
+        if (profile.MousePositionResetMode != RTSCamera.MousePositionResetModeType.Center)
+        {
+            Restore();
+            _changedProfile = profile;
+            _resetMode = profile.MousePositionResetMode;
+            profile.MousePositionResetMode = RTSCamera.MousePositionResetModeType.Center;
+        }
 
         if (panning && !_panning)
         {
@@ -52,6 +61,13 @@ internal static class PanPatch
             __state = true;
         }
         _panning = panning;
+    }
+
+    internal static void Restore()
+    {
+        if (_changedProfile != null)
+            _changedProfile.MousePositionResetMode = _resetMode;
+        _changedProfile = null;
     }
 
     private static void Postfix(RTSCamera __instance, bool __state)
