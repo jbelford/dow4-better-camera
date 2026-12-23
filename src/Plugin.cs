@@ -13,15 +13,15 @@ public sealed class Plugin : BasePlugin
     public const string Id = "jbelford.dow4.bettercamera";
     private const string ZoomOutId = "dow4.zoomout";
 
-    internal static ManualLogSource Logger = null!;
+    internal static ManualLogSource Logger;
 
-    internal static ConfigEntry<float> MaxZoomMultiplier = null!;
-    internal static ConfigEntry<float> FarClipMultiplier = null!;
-    internal static ConfigEntry<float> MinTiltAngle = null!;
-    internal static ConfigEntry<float> MaxTiltAngle = null!;
-    internal static ConfigEntry<float> RotationSensitivity = null!;
-    internal static ConfigEntry<bool> SmoothRotation = null!;
-    internal static ConfigEntry<bool> LogTiltJumps = null!;
+    internal static ConfigEntry<float> MaxZoomMultiplier;
+    internal static ConfigEntry<float> FarClipMultiplier;
+    internal static ConfigEntry<float> MinTiltAngle;
+    internal static ConfigEntry<float> MaxTiltAngle;
+    internal static ConfigEntry<float> RotationSensitivity;
+    internal static ConfigEntry<bool> SmoothRotation;
+    internal static ConfigEntry<bool> LogTiltJumps;
 
     public override void Load()
     {

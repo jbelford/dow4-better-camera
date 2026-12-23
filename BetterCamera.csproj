@@ -6,7 +6,8 @@
     <AssemblyName>BetterCamera</AssemblyName>
     <RootNamespace>BetterCamera</RootNamespace>
     <Version>0.1.0</Version>
-    <Nullable>enable</Nullable>
+    <!-- Unity's interop assembly has broken nullable attributes that the compiler would pick up. -->
+    <Nullable>disable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <LangVersion>latest</LangVersion>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>

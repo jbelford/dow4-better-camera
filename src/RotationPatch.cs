@@ -16,7 +16,7 @@ internal static class RotationPatch
 
     internal struct State
     {
-        public RTSCameraProfile? Profile;
+        public RTSCameraProfile Profile;
         public float InMin, InMax, OutMin, OutMax;
         public float Tilt;
     }
