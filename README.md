@@ -13,10 +13,9 @@ The aim is to add to the game's camera without changing how it already controls.
 | Furthest zoom | 130 | 227.5 (1.75x) |
 | Mouse tilt range | 15° to 52° | 3° to 85° |
 | Rotate | Hold ALT + middle mouse | Hold ALT (`RotateWithAltOnly`) |
-| Slow frames while rotating or panning | Camera jumps | Smoothed out |
-| Cursor after a middle-mouse pan | Only roughly corrected | Back over the ground it started on (`KeepCursorOnGround`) |
+| Slow frames while rotating | Camera jumps | Smoothed out |
 
-Up to the normal zoom limit, scroll steps, pan speed, keyboard scrolling and camera angle are the game's own. The wider tilt limits only apply while you rotate with the mouse.
+Up to the normal zoom limit, scroll steps, keyboard scrolling and camera angle are the game's own. Panning is left alone entirely. The wider tilt limits only apply while you rotate with the mouse.
 ## Install
 
 1. Install the [DoW4 BepInEx Pack](https://www.nexusmods.com/warhammer40000dawnofwariv/mods/2) and launch the game once.

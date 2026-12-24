@@ -24,10 +24,7 @@ public sealed class Plugin : BasePlugin
     internal static ConfigEntry<float> RotationSensitivity;
     internal static ConfigEntry<bool> SmoothRotation;
     internal static ConfigEntry<bool> RotateWithAltOnly;
-    internal static ConfigEntry<bool> SmoothPanning;
-    internal static ConfigEntry<bool> KeepCursorOnGround;
     internal static ConfigEntry<bool> LogTiltJumps;
-    internal static ConfigEntry<bool> LogPanning;
 
     public override void Load()
     {
@@ -55,20 +52,11 @@ public sealed class Plugin : BasePlugin
         RotateWithAltOnly = Config.Bind("Rotation", "RotateWithAltOnly", true,
             "Hold ALT and move the mouse to rotate, like Dawn of War 1. When off, you also need the middle mouse button.");
 
-        SmoothPanning = Config.Bind("Panning", "SmoothPanning", true,
-            "Fixes uneven middle-mouse panning caused by uneven frame times and dropped mouse input, and stops the cursor flickering.");
-        KeepCursorOnGround = Config.Bind("Panning", "KeepCursorOnGround", true,
-            "After a middle-mouse pan, puts the cursor back over the ground it started on. Turn off for the game's own behaviour.");
-
         LogTiltJumps = Config.Bind("Debug", "LogTiltJumps", false,
             "Writes a log line whenever the camera angle changes suddenly. Useful for tracking down snapping.");
 
-        LogPanning = Config.Bind("Debug", "LogPanning", false,
-            "Writes a log line with the cursor's start and end position after each middle-mouse pan.");
-
         _harmony = new Harmony(Id);
         _harmony.PatchAll(typeof(RotationPatch));
-        _harmony.PatchAll(typeof(PanPatch));
 
         if (IL2CPPChainloader.Instance.Plugins.ContainsKey(ZoomOutId))
             Log.LogWarning("The Zoom Out mod is also installed, so Better Camera is leaving zoom alone. Remove Zoom Out to use Better Camera's zoom.");
@@ -88,7 +76,6 @@ public sealed class Plugin : BasePlugin
     {
         _harmony.UnpatchSelf();
         ZoomPatch.Restore();
-        PanPatch.Restore();
         return true;
     }
 }
