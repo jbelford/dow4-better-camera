@@ -13,9 +13,8 @@ The aim is to add to the game's camera without changing how it already controls.
 | Furthest zoom | 130 | 227.5 (1.75x) |
 | Mouse tilt range | 15° to 52° | 3° to 85° |
 | Rotate | Hold ALT + middle mouse | Hold ALT (`RotateWithAltOnly`) |
-| Slow frames while rotating | Camera jumps | Smoothed out |
 
-Up to the normal zoom limit, scroll steps, keyboard scrolling and camera angle are the game's own. Panning is left alone entirely. The wider tilt limits only apply while you rotate with the mouse.
+Up to the normal zoom limit, scroll steps, keyboard scrolling and camera angle are the game's own. Panning and mouse speed are left alone entirely. The wider tilt limits only apply while you rotate with the mouse.
 ## Install
 
 1. Install the [DoW4 BepInEx Pack](https://www.nexusmods.com/warhammer40000dawnofwariv/mods/2) and launch the game once.
@@ -54,7 +53,3 @@ Found by inspecting Patch 2 (Steam build 27447005). Everything is in `KingArt.Ca
 - **Rotation needs two inputs**, `FreeLook` (ALT) and `MouseRotate` (middle mouse). `RotateWithAltOnly` supplies the second one.
 - **`Move()` and `Rotation()` fight over the cursor.** During a pan, `Move()` hides and locks it, then `Rotation()` shows and unlocks it in the same frame because ALT is not held. This can make it flicker.
 - **`ResetTriggered` resets tilt, rotation, zoom and height at once.** It is bound to Backspace by default.
-
-## Tracking down snapping
-
-Set `LogTiltJumps = true`, reproduce the snap, then look for `Tilt jump` lines in `BepInEx\LogOutput.log`. `reset=True` means the game reset the camera.
