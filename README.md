@@ -15,6 +15,7 @@ The aim is to add to the game's camera without changing how it already controls.
 | Rotate | Hold ALT + middle mouse | Hold ALT (`RotateWithAltOnly`) |
 
 Up to the normal zoom limit, scroll steps, keyboard scrolling and camera angle are the game's own. Panning and mouse speed are left alone entirely. The wider tilt limits only apply while you rotate with the mouse.
+
 ## Install
 
 1. Install the [DoW4 BepInEx Pack](https://www.nexusmods.com/warhammer40000dawnofwariv/mods/2) and launch the game once.
@@ -42,6 +43,7 @@ dotnet build -c Release -t:DeployDev
 This puts the mod in `BepInEx\scripts`, and the running game picks it up about a second later. Settings are re-read on each reload. `Deploy` switches back to a normal install.
 
 Anything the mod changes in the game must be undone in `Plugin.Unload()`, or it will still be there after a reload.
+
 ## How the game's camera works
 
 Found by inspecting Patch 2 (Steam build 27447005). Everything is in `KingArt.Cameras.RTS.RTSCamera`.
@@ -53,3 +55,7 @@ Found by inspecting Patch 2 (Steam build 27447005). Everything is in `KingArt.Ca
 - **Rotation needs two inputs**, `FreeLook` (ALT) and `MouseRotate` (middle mouse). `RotateWithAltOnly` supplies the second one.
 - **`Move()` and `Rotation()` fight over the cursor.** During a pan, `Move()` hides and locks it, then `Rotation()` shows and unlocks it in the same frame because ALT is not held. This can make it flicker.
 - **`ResetTriggered` resets tilt, rotation, zoom and height at once.** It is bound to Backspace by default.
+
+## License
+
+[MIT](LICENSE). This is an unofficial mod, not affiliated with KING Art, Deep Silver or Games Workshop.
