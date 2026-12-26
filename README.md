@@ -10,7 +10,7 @@ The aim is to add to the game's camera without changing how it already controls.
 
 | | Normal game | Better Camera default |
 |---|---|---|
-| Furthest zoom | 130 | 227.5 (1.75x) |
+| Furthest zoom | 130 | 222 (1.7x), adjustable up to 2x (`MaxZoom`) |
 | Mouse tilt range | 15° to 52° | 3° to 85° |
 | Rotate | Hold ALT + middle mouse | Hold ALT (`RotateWithAltOnly`) |
 

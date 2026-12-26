@@ -17,7 +17,7 @@ public sealed class Plugin : BasePlugin
 
     private Harmony _harmony;
 
-    internal static ConfigEntry<float> MaxZoomMultiplier;
+    internal static ConfigEntry<float> MaxZoom;
     internal static ConfigEntry<float> FarClipMultiplier;
     internal static ConfigEntry<float> MinTiltAngle;
     internal static ConfigEntry<float> MaxTiltAngle;
@@ -27,9 +27,9 @@ public sealed class Plugin : BasePlugin
     {
         Logger = Log;
 
-        MaxZoomMultiplier = Config.Bind("Zoom", "MaxZoomMultiplier", 1.75f, new ConfigDescription(
-            "How far the camera can zoom out compared to the normal limit. 1 = normal.",
-            new AcceptableValueRange<float>(1f, 3f)));
+        MaxZoom = Config.Bind("Zoom", "MaxZoom", 1.35f, new ConfigDescription(
+            "How far the camera can zoom out, on the game's own zoom scale. 1 = normal, 1.25 = about 1.5x the distance, 1.35 = 1.7x, 1.5 = 2x.",
+            new AcceptableValueRange<float>(ZoomPatch.NormalLimit, ZoomPatch.FurthestLimit)));
         FarClipMultiplier = Config.Bind("Zoom", "FarClipMultiplier", 1.75f, new ConfigDescription(
             "How far terrain is drawn compared to normal. Raise it if distant ground disappears.",
             new AcceptableValueRange<float>(1f, 5f)));
@@ -52,13 +52,12 @@ public sealed class Plugin : BasePlugin
         else
             _harmony.PatchAll(typeof(ZoomPatch));
 
-        MaxZoomMultiplier.SettingChanged += OnZoomSettingChanged;
-        FarClipMultiplier.SettingChanged += OnZoomSettingChanged;
+        FarClipMultiplier.SettingChanged += OnFarClipChanged;
 
         Log.LogInfo("Better Camera loaded.");
     }
 
-    private static void OnZoomSettingChanged(object sender, EventArgs e) => ZoomPatch.ApplySettings();
+    private static void OnFarClipChanged(object sender, EventArgs e) => ZoomPatch.Restore();
 
     /// <summary>Undoes everything, so the mod can be reloaded while the game runs.</summary>
     public override bool Unload()

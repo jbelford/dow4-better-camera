@@ -12,12 +12,8 @@ namespace BetterCamera;
 [HarmonyPatch(typeof(RTSCamera), nameof(RTSCamera.Zoom))]
 internal static class ZoomPatch
 {
-    private const float NormalLimit = 1f;
-    private const float FurthestZoomValue = 3f;
-
-    // Finding the limit takes a search, so keep it until the profile or settings change.
-    private static RTSCameraProfile _profile;
-    private static float _limit;
+    internal const float NormalLimit = 1f;
+    internal const float FurthestLimit = 1.5f;
 
     private static ChangedCamera _changed;
 
@@ -43,24 +39,21 @@ internal static class ZoomPatch
             _changed = Change(__instance);
         }
 
-        if (_profile != profile)
-        {
-            _profile = profile;
-            _limit = ExtendZoom(profile);
-        }
-
+        var limit = Plugin.MaxZoom.Value;
         var zoom = __instance._zoom;
-        zoom._maxZoom = _limit + profile.ZoomBounceOffset;
+        zoom._maxZoom = limit + profile.ZoomBounceOffset;
         if (zoom._target > zoom._maxZoom)
-            zoom._target = _limit;
+            zoom._target = limit;
 
         // Without recent input the game pulls anything above 1 back to 1.
-        if (_limit > NormalLimit && zoom._current > NormalLimit)
+        if (limit > NormalLimit && zoom._current > NormalLimit)
             zoom._inputActive = true;
     }
 
     private static ChangedCamera Change(RTSCamera owner)
     {
+        ExtendCurve(owner.CurrentProfile.DistanceCurve);
+
         var changed = new ChangedCamera { Owner = owner };
 
         var camera = owner.MainCamera;
@@ -84,14 +77,7 @@ internal static class ZoomPatch
         return changed;
     }
 
-    /// <summary>Makes the next frame pick up changed settings.</summary>
-    internal static void ApplySettings()
-    {
-        Restore();
-        _profile = null;
-    }
-
-    /// <summary>Puts the camera back as the game had it.</summary>
+    /// <summary>Puts the camera back as the game had it. If the mod is still active, the next frame changes it again.</summary>
     internal static void Restore()
     {
         if (_changed == null)
@@ -107,33 +93,15 @@ internal static class ZoomPatch
         _changed = null;
     }
 
-    /// <summary>Returns the zoom value at which the camera reaches the configured distance.</summary>
-    private static float ExtendZoom(RTSCameraProfile profile)
+    /// <summary>
+    /// The game turns the zoom value into a distance with this curve, which ends at 1.35. Carry it on in a straight line.
+    /// The extra point is out of reach without the mod, so it is left in place afterwards.
+    /// </summary>
+    private static void ExtendCurve(AnimationCurve curve)
     {
-        var range = profile.MaxZoomDistance - profile.MinZoomDistance;
-        var curve = profile.DistanceCurve;
-        if (!profile.UseDistanceForZoom || range <= 0f || curve == null || curve.length == 0 || Plugin.MaxZoomMultiplier.Value <= 1f)
-            return NormalLimit;
-
-        // Carry the curve on in a straight line so there is room for the extra distance.
         var last = curve[curve.length - 1];
-        if (last.time < FurthestZoomValue)
+        if (last.time < FurthestLimit)
             curve.AddKey(new Keyframe(
-                FurthestZoomValue, last.value + (FurthestZoomValue - last.time) * last.outTangent, last.outTangent, last.outTangent));
-
-        var target = (profile.MaxZoomDistance * Plugin.MaxZoomMultiplier.Value - profile.MinZoomDistance) / range;
-        float low = NormalLimit, high = FurthestZoomValue;
-        for (var i = 0; i < 24; i++)
-        {
-            var middle = (low + high) / 2f;
-            if (curve.Evaluate(middle) < target)
-                low = middle;
-            else
-                high = middle;
-        }
-
-        var distance = profile.MinZoomDistance + range * curve.Evaluate(high);
-        Plugin.Logger.LogInfo($"Profile '{profile.Name}': max distance {profile.MaxZoomDistance:0.#} -> {distance:0.#} (zoom value {high:0.00})");
-        return high;
+                FurthestLimit, last.value + (FurthestLimit - last.time) * last.outTangent, last.outTangent, last.outTangent));
     }
 }
