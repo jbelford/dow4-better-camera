@@ -44,6 +44,13 @@ This puts the mod in `BepInEx\scripts`, and the running game picks it up about a
 
 Anything the mod changes in the game must be undone in `Plugin.Unload()`, or it will still be there after a reload.
 
+## Releasing
+
+1. Set the new version in `BetterCamera.csproj` and `src\Plugin.cs`, then commit and push.
+2. Run `.\release.ps1` to build `bin\BetterCamera-<version>.zip`, and test that zip in game.
+3. Run `.\release.ps1 -Publish` to create the GitHub release. Add `-Notes "..."` to write your own release notes.
+
+This runs on a PC with the game installed, because the build needs files generated from it.
 ## How the game's camera works
 
 Found by inspecting Patch 2 (Steam build 27447005). Everything is in `KingArt.Cameras.RTS.RTSCamera`.
