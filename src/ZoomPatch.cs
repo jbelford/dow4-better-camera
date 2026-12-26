@@ -15,8 +15,9 @@ internal static class ZoomPatch
     private const float NormalLimit = 1f;
     private const float FurthestZoomValue = 3f;
 
-    // Profiles outlive a battle, so remember which ones have been handled.
-    private static readonly Dictionary<IntPtr, float> ZoomLimits = new();
+    // Finding the limit takes a search, so keep it until the profile or settings change.
+    private static RTSCameraProfile _profile;
+    private static float _limit;
 
     private static ChangedCamera _changed;
 
@@ -36,22 +37,25 @@ internal static class ZoomPatch
             return;
 
         // Done here rather than when a battle starts, so it also works when the mod is reloaded during one.
-        if (_changed == null || _changed.Owner.Pointer != __instance.Pointer)
+        if (_changed == null || _changed.Owner != __instance)
         {
             Restore();
             _changed = Change(__instance);
         }
 
-        if (!ZoomLimits.TryGetValue(profile.Pointer, out var limit))
-            ZoomLimits[profile.Pointer] = limit = ExtendZoom(profile);
+        if (_profile != profile)
+        {
+            _profile = profile;
+            _limit = ExtendZoom(profile);
+        }
 
         var zoom = __instance._zoom;
-        zoom._maxZoom = limit + profile.ZoomBounceOffset;
+        zoom._maxZoom = _limit + profile.ZoomBounceOffset;
         if (zoom._target > zoom._maxZoom)
-            zoom._target = limit;
+            zoom._target = _limit;
 
         // Without recent input the game pulls anything above 1 back to 1.
-        if (limit > NormalLimit && zoom._current > NormalLimit)
+        if (_limit > NormalLimit && zoom._current > NormalLimit)
             zoom._inputActive = true;
     }
 
@@ -84,7 +88,7 @@ internal static class ZoomPatch
     internal static void ApplySettings()
     {
         Restore();
-        ZoomLimits.Clear();
+        _profile = null;
     }
 
     /// <summary>Puts the camera back as the game had it.</summary>
@@ -102,6 +106,7 @@ internal static class ZoomPatch
             _changed.Owner._zoom._maxZoom = NormalLimit + _changed.Owner.CurrentProfile.ZoomBounceOffset;
         _changed = null;
     }
+
     /// <summary>Returns the zoom value at which the camera reaches the configured distance.</summary>
     private static float ExtendZoom(RTSCameraProfile profile)
     {
